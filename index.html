@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>아이 병원비·교육비, 누구 카드로?</title>
+<meta name="description" content="맞벌이 부부 연말정산 아이 병원비·교육비·기본공제 누구에게 몰아줄지 3초 만에 비교하는 계산기 (2026년 귀속 기준)">
+<style>
+  :root {
+    --ground: #F5F6F8;
+    --card: #FFFFFF;
+    --fill: #F1F2F5;
+    --text: #111214;
+    --quiet: #5F6570;
+    --faint: #8E94A0;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --accent: #16A34A;
+    --accent-bg: rgba(22, 163, 74, 0.10);
+    --warn: #D97706;
+    --warn-bg: rgba(217, 119, 6, 0.11);
+    --bad: #DC2626;
+    --bad-bg: rgba(220, 38, 38, 0.10);
+    --mom: #2563EB;
+    --dad: #0F766E;
+    --radius-card: 20px;
+    --radius-in: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1A1C21;
+      --fill: rgba(255, 255, 255, 0.08);
+      --text: #F4F5F7;
+      --quiet: #B0B5C0;
+      --faint: #787F8C;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --accent: #4ADE80;
+      --accent-bg: rgba(74, 222, 128, 0.14);
+      --warn: #FBBF24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --bad: #F87171;
+      --bad-bg: rgba(248, 113, 113, 0.14);
+      --mom: #60A5FA;
+      --dad: #2DD4BF;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    padding: 4px 2px 2px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  header p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius-card);
+    padding: 18px;
+  }
+  .verdict {
+    background: #14191F;
+    color: #FFFFFF;
+    padding: 22px 20px;
+    border-radius: var(--radius-card);
+  }
+  .verdict-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #86EFAC;
+    margin-bottom: 8px;
+  }
+  .verdict-title {
+    margin: 0;
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .verdict-sub {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.78);
+    line-height: 1.45;
+  }
+  .verdict-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .v-box {
+    background: rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .v-box .lbl {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.70);
+  }
+  .v-box .val {
+    margin-top: 4px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #FFFFFF;
+    letter-spacing: -0.015em;
+  }
+  .v-box .sub {
+    margin-top: 2px;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.62);
+  }
+  .alert-box {
+    margin-top: 12px;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 13px;
+    line-height: 1.45;
+    background: rgba(251, 191, 36, 0.16);
+    color: #FDE68A;
+    display: none;
+  }
+  .alert-box.show { display: block; }
+  .alert-box.danger {
+    background: rgba(248, 113, 113, 0.18);
+    color: #FECACA;
+  }
+  .card-title {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field:last-child { margin-bottom: 0; }
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 7px;
+  }
+  .field-label {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .field-hint {
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 0 14px;
+    min-height: 48px;
+    transition: box-shadow 120ms ease-out;
+  }
+  .input-wrap:focus-within {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  .input-wrap input[type="number"] {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    outline: none;
+    padding: 10px 0;
+    appearance: none;
+    -moz-appearance: textfield;
+  }
+  .input-wrap input[type="number"]::-webkit-outer-spin-button,
+  .input-wrap input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .unit {
+    font-size: 13px;
+    color: var(--quiet);
+    font-weight: 600;
+    white-space: nowrap;
+    margin-left: 6px;
+  }
+  .quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chip {
+    border: 0;
+    background: var(--fill);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .chip:active { transform: scale(0.96); }
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .seg button {
+    border: 0;
+    background: var(--fill);
+    color: var(--quiet);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 44px;
+    border-radius: var(--radius-in);
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .seg button:active { transform: scale(0.97); }
+  .seg button.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .seg-3 {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .cmp-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cmp-item {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .cmp-item.win {
+    background: var(--accent-bg);
+  }
+  .cmp-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cmp-name {
+    font-size: 15px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #052E16;
+  }
+  .cmp-total {
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .cmp-detail {
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+    font-size: 12.5px;
+    color: var(--quiet);
+  }
+  .cmp-detail span b {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .bar-track {
+    margin-top: 10px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(120, 128, 140, 0.22);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--quiet);
+    transition: width 180ms ease-out;
+  }
+  .cmp-item.win .bar-fill {
+    background: var(--accent);
+  }
+  .check-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    min-height: 44px;
+    padding: 10px 4px;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .check-item:active { opacity: 0.75; }
+  .check-box {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--quiet);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: background 120ms ease-out, border-color 120ms ease-out;
+  }
+  .check-item.checked .check-box {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .check-box svg {
+    width: 14px;
+    height: 14px;
+    stroke: var(--on-key);
+    stroke-width: 2.6;
+    fill: none;
+    opacity: 0;
+  }
+  .check-item.checked .check-box svg { opacity: 1; }
+  .check-text {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .check-item.checked .check-text {
+    color: var(--quiet);
+    text-decoration: line-through;
+  }
+  .check-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--quiet);
+    margin-top: 2px;
+    text-decoration: none;
+  }
+  .tip-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 13.5px;
+    color: var(--quiet);
+  }
+  .tip-list b { color: var(--text); }
+  .summary-box {
+    margin-top: 12px;
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre-line;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .summary-cap {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--quiet);
+  }
+  details.edu-memo {
+    margin-top: 9px;
+    background: var(--fill);
+    border-radius: var(--radius-in);
+    padding: 0 13px;
+  }
+  details.edu-memo summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.edu-memo summary::-webkit-details-marker { display: none; }
+  details.edu-memo summary::after {
+    content: '+';
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  details.edu-memo[open] summary::after { content: '−'; }
+  .edu-memo-body {
+    padding: 0 0 13px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .edu-memo-group { margin-top: 8px; }
+  .edu-memo-group:first-child { margin-top: 0; }
+  .edu-ok { color: var(--accent); font-weight: 700; }
+  .edu-no { color: var(--bad); font-weight: 700; }
+  .edu-memo-body ul {
+    margin: 4px 0 0;
+    padding-left: 16px;
+    color: var(--quiet);
+  }
+  .edu-memo-body li { margin-bottom: 2px; }
+  .note {
+    font-size: 12px;
+    color: var(--faint);
+    line-height: 1.5;
+    padding: 2px 4px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 390px) {
+    .two-col { grid-template-columns: 1fr; }
+    .verdict-metrics { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>아이 병원비·교육비, 누구 카드로?</h1>
+    <p>2026년 귀속 맞벌이 연말정산 기준 · 입력 즉시 자동 계산</p>
+  </header>
+
+  <section class="verdict" aria-live="polite">
+    <div class="verdict-tag" id="verdictTag">최적 조합</div>
+    <h2 class="verdict-title" id="verdictTitle">아빠 명의로 몰아주기</h2>
+    <p class="verdict-sub" id="verdictSub">기본공제와 아이 병원비를 한 사람에게 맞춰야 누락이 없어요.</p>
+    <div class="verdict-metrics">
+      <div class="v-box">
+        <div class="lbl">유리한 쪽 예상 절세</div>
+        <div class="val" id="winSave">약 0원</div>
+        <div class="sub" id="winBreak">기본공제 + 의료비 기준</div>
+      </div>
+      <div class="v-box">
+        <div class="lbl">반대쪽과 차이</div>
+        <div class="val" id="diffSave">약 0원</div>
+        <div class="sub" id="diffSub">같은 병원비 기준</div>
+      </div>
+    </div>
+    <div class="alert-box" id="alertBox"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">우리 집 숫자만 입력해 보세요</h2>
+
+    <div class="two-col">
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="momSalary">엄마 총급여(연봉)</label>
+        </div>
+        <div class="input-wrap">
+          <input id="momSalary" type="number" inputmode="numeric" min="0" step="100" value="3500">
+          <span class="unit">만 원</span>
+        </div>
+        <div class="field-hint" id="momHurdle" style="margin-top:5px;">3% 문턱 105만 원</div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="dadSalary">아빠 총급여(연봉)</label>
+        </div>
+        <div class="input-wrap">
+          <input id="dadSalary" type="number" inputmode="numeric" min="0" step="100" value="6000">
+          <span class="unit">만 원</span>
+        </div>
+        <div class="field-hint" id="dadHurdle" style="margin-top:5px;">3% 문턱 180만 원</div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:14px;">
+      <div class="field-head">
+        <label class="field-label" for="childMed">아이 연간 병원비 (실손 차감 후)</label>
+        <span class="field-hint">치과·약국 포함</span>
+      </div>
+      <div class="input-wrap">
+        <input id="childMed" type="number" inputmode="numeric" min="0" step="10" value="200">
+        <span class="unit">만 원</span>
+      </div>
+      <div class="quick-row">
+        <button type="button" class="chip" data-med="50">50만</button>
+        <button type="button" class="chip" data-med="100">100만</button>
+        <button type="button" class="chip" data-med="200">200만</button>
+        <button type="button" class="chip" data-med="300">300만</button>
+        <button type="button" class="chip" data-med="500">500만</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label class="field-label" for="childEdu">아이 연간 교육비 (유치원·학원 등)</label>
+        <span class="field-hint">연 300만 한도 · 15%</span>
+      </div>
+      <div class="input-wrap">
+        <input id="childEdu" type="number" inputmode="numeric" min="0" step="10" value="0">
+        <span class="unit">만 원</span>
+      </div>
+      <div class="quick-row">
+        <button type="button" class="chip" data-edu="0">0원</button>
+        <button type="button" class="chip" data-edu="100">100만</button>
+        <button type="button" class="chip" data-edu="200">200만</button>
+        <button type="button" class="chip" data-edu="300">300만</button>
+      </div>
+      <details class="edu-memo">
+        <summary>어떤 교육비가 되고 안 되나요? (눌러서 보기)</summary>
+        <div class="edu-memo-body">
+          <div class="edu-memo-group">
+            <span class="edu-ok">O 공제되는 항목</span>
+            <ul>
+              <li>어린이집·유치원 보육료·입학금·수업료</li>
+              <li><b>취학 전 아동</b> 주 1회 이상 월 단위 학원비(영어·미술·피아노 등), 체육시설(태권도·수영 등)</li>
+              <li><b>초등 1~2학년(만 9세 미만)</b> 예체능 학원비·체육시설 (2026년부터 신설)</li>
+              <li>방과후학교, 급식비, 교과서대, 현장체험학습비(연 30만 한도), 교복비(중고 연 50만 한도)</li>
+            </ul>
+          </div>
+          <div class="edu-memo-group">
+            <span class="edu-no">X 공제 안 되는 항목</span>
+            <ul>
+              <li>방문 학습지, 별도 교재비·재료비, 셔틀(통학버스)비</li>
+              <li>초등 3학년 이상·중·고등학생 일반 학원비(국·영·수 등)</li>
+              <li>해외 학원·해외 유치원, 문화센터 1회성 특강</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <span class="field-label">아이 나이</span>
+        <span class="field-hint">만 6세 이하 한도 없음</span>
+      </div>
+      <div class="seg" id="ageSeg">
+        <button type="button" data-age="u6" class="active">만 6세 이하</button>
+        <button type="button" data-age="o7">만 7세 이상 (연 700만 한도)</button>
+      </div>
+    </div>
+
+    <div class="summary-box" id="summaryBox"></div>
+    <div class="summary-cap">길게 눌러서 결과를 복사해 가족 단톡방에 공유할 수 있어요.</div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">엄마 몰아주기 vs 아빠 몰아주기</h2>
+    <div class="cmp-row" id="cmpRow"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">내년부터 안 틀리는 체크리스트</h2>
+    <div class="check-list" id="checkList">
+      <div class="check-item" data-id="c1" role="checkbox" aria-checked="false" tabindex="0">
+        <div class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+        <div class="check-text">아이 기본공제 올릴 사람 정하기<span class="check-sub">부부 중 한 명만 가능 · 중복 공제 불가</span></div>
+      </div>
+      <div class="check-item" data-id="c2" role="checkbox" aria-checked="false" tabindex="0">
+        <div class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+        <div class="check-text">그 사람 명의 카드로 아이 병원비 통일하기<span class="check-sub">가족카드는 결제자가 아닌 ‘카드 명의자’ 기준</span></div>
+      </div>
+      <div class="check-item" data-id="c3" role="checkbox" aria-checked="false" tabindex="0">
+        <div class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+        <div class="check-text">실손보험금 수령액 빼고 계산하기<span class="check-sub">보전받은 금액은 의료비 세액공제 제외</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">헷갈리기 쉬운 핵심 3줄</h2>
+    <ul class="tip-list">
+      <li><b>1. 명의 불일치 = 둘 다 0원</b> · 기본공제 받는 사람이 아닌 다른 배우자 카드로 아이 병원비·교육비를 내면 두 사람 다 세액공제를 못 받아요.</li>
+      <li><b>2. 교육비는 문턱 없이 15%</b> · 취학 전·초중고 1명당 연 300만 원 한도(최대 45만 원 세액공제). 2026년부터 만 9세 미만·초등 1~2학년 예체능 학원비도 포함돼요.</li>
+      <li><b>3. 카드 소득공제와 이중 공제</b> · 병원비, 취학 전 아동 학원비, 교복비는 카드 소득공제와 함께 받아요. (배우자 병원비는 예외로 결제한 사람이 공제)</li>
+    </ul>
+  </section>
+
+  <p class="note">
+    ※ 이 계산기는 2026년 귀속 소득세법·국세청 안내 기준 간이 추정기예요. 근로소득공제와 본인 기본공제만 반영한 대략적인 한계세율(지방소득세 포함)로 계산하며, 본인·다른 가족 의료비 합산액, 자녀세액공제, 연금·보험 등 다른 공제에 따라 실제 환급액은 달라질 수 있어요. 최종 신고는 국세청 홈택스 ‘맞벌이 근로자 절세안내’에서 확인하세요.
+  </p>
+</div>
+
+<script>
+(function () {
+  const STORAGE_PREFIX = 'tax_card_calc_v1_';
+  const state = {
+    age: 'u6',
+    checks: { c1: false, c2: false, c3: false }
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function earnedDeduction(salaryMan) {
+    // 근로소득공제 (단위: 만 원)
+    const s = Math.max(0, salaryMan);
+    if (s <= 500) return s * 0.7;
+    if (s <= 1500) return 350 + (s - 500) * 0.4;
+    if (s <= 4500) return 750 + (s - 1500) * 0.15;
+    if (s <= 10000) return 1200 + (s - 4500) * 0.05;
+    return Math.min(2000, 1475 + (s - 10000) * 0.02);
+  }
+
+  function estimateTaxRate(salaryMan) {
+    // 대략적 과세표준 = 총급여 - 근로소득공제 - 본인기본공제(150만) - 4대보험 등 약식(8%)
+    const base = Math.max(0, salaryMan - earnedDeduction(salaryMan) - 150 - salaryMan * 0.08);
+    // 지방소득세 10% 포함 한계세율
+    if (base <= 1400) return { rate: 0.066, label: '6.6%', base };
+    if (base <= 5000) return { rate: 0.165, label: '16.5%', base };
+    if (base <= 8800) return { rate: 0.264, label: '26.4%', base };
+    if (base <= 15000) return { rate: 0.385, label: '38.5%', base };
+    if (base <= 30000) return { rate: 0.418, label: '41.8%', base };
+    if (base <= 50000) return { rate: 0.44, label: '44%', base };
+    if (base <= 100000) return { rate: 0.462, label: '46.2%', base };
+    return { rate: 0.495, label: '49.5%', base };
+  }
+
+  function fmtWon(manVal) {
+    const won = Math.round(manVal * 10000);
+    if (won === 0) return '0원';
+    if (Math.abs(won) >= 10000) {
+      const m = won / 10000;
+      const fixed = Number.isInteger(m) ? m.toLocaleString('ko-KR') : m.toFixed(1).replace(/\.0$/, '');
+      return `${fixed}만 원`;
+    }
+    return `${won.toLocaleString('ko-KR')}원`;
+  }
+
+  function calcSide(salaryMan, medMan, eduMan, isU6) {
+    const tr = estimateTaxRate(salaryMan);
+    const basicSave = salaryMan > 0 ? 150 * tr.rate : 0; // 기본공제 150만 원 절세액
+    const hurdle = salaryMan * 0.03; // 총급여 3%
+    let medEligible = Math.max(0, medMan - hurdle);
+    if (!isU6) medEligible = Math.min(700, medEligible);
+    const medCredit = salaryMan > 0 ? medEligible * 0.15 * 1.1 : 0; // 지방소득세 포함 16.5%
+    const eduEligible = Math.min(300, Math.max(0, eduMan)); // 취학 전·초중고 연 300만 한도
+    const eduCredit = salaryMan > 0 ? eduEligible * 0.15 * 1.1 : 0; // 지방소득세 포함 16.5%
+    return {
+      salaryMan,
+      hurdle,
+      rateLabel: tr.label,
+      basicSave,
+      medEligible,
+      medCredit,
+      eduEligible,
+      eduCredit,
+      total: basicSave + medCredit + eduCredit
+    };
+  }
+
+  function update() {
+    const momS = Math.max(0, Number($('momSalary').value) || 0);
+    const dadS = Math.max(0, Number($('dadSalary').value) || 0);
+    const med = Math.max(0, Number($('childMed').value) || 0);
+    const edu = Math.max(0, Number($('childEdu').value) || 0);
+    const isU6 = state.age === 'u6';
+
+    $('momHurdle').textContent = `3% 문턱 ${fmtWon(momS * 0.03)}`;
+    $('dadHurdle').textContent = `3% 문턱 ${fmtWon(dadS * 0.03)}`;
+
+    const mom = calcSide(momS, med, edu, isU6);
+    const dad = calcSide(dadS, med, edu, isU6);
+
+    const winner = mom.total >= dad.total ? 'mom' : 'dad';
+    const winData = winner === 'mom' ? mom : dad;
+    const loseData = winner === 'mom' ? dad : mom;
+    const diff = Math.abs(mom.total - dad.total);
+    const winName = winner === 'mom' ? '엄마' : '아빠';
+    const loseName = winner === 'mom' ? '아빠' : '엄마';
+
+    if (momS === 0 && dadS === 0) {
+      $('verdictTitle').textContent = '연봉을 입력해 주세요';
+      $('verdictSub').textContent = '부부 총급여를 넣으면 바로 계산해 드릴게요.';
+      $('winSave').textContent = '0원';
+      $('diffSave').textContent = '0원';
+    } else if (diff < 0.05) {
+      $('verdictTitle').textContent = '두 분이 거의 같아요';
+      $('verdictSub').textContent = '어느 쪽이든 기본공제 올린 사람 카드로만 통일해 주세요.';
+      $('winSave').textContent = `약 ${fmtWon(winData.total)}`;
+      $('diffSave').textContent = '차이 없음';
+    } else {
+      $('verdictTitle').textContent = `${winName} 명의로 몰아주기`;
+      $('verdictSub').textContent = `기본공제·병원비·교육비 모두 ${winName} 카드로 맞추는 게 유리해요.`;
+      $('winSave').textContent = `약 ${fmtWon(winData.total)}`;
+      $('diffSave').textContent = `+${fmtWon(diff)}`;
+      $('diffSub').textContent = `${loseName} 몰아주기 대비`;
+    }
+
+    $('winBreak').textContent = edu > 0
+      ? `기본 ${fmtWon(winData.basicSave)} + 의료 ${fmtWon(winData.medCredit)} + 교육 ${fmtWon(winData.eduCredit)}`
+      : `기본공제 ${fmtWon(winData.basicSave)} + 의료비 ${fmtWon(winData.medCredit)}`;
+
+    // 3% 문턱 미달 안내만 간결하게 표시
+    const alertBox = $('alertBox');
+    if (med > 0 && winData.medEligible === 0 && (momS > 0 || dadS > 0)) {
+      alertBox.className = 'alert-box show';
+      alertBox.textContent = `아이 병원비만으로 3% 문턱(${fmtWon(winData.hurdle)})을 아직 안 넘었어요. 본인·다른 가족 병원비와 합산해 넘기면 공제됩니다.`;
+    } else {
+      alertBox.className = 'alert-box';
+      alertBox.textContent = '';
+    }
+
+    const maxTotal = Math.max(mom.total, dad.total, 0.01);
+    $('cmpRow').innerHTML = [
+      { key: 'mom', label: '엄마 기본공제 + 엄마 카드', data: mom },
+      { key: 'dad', label: '아빠 기본공제 + 아빠 카드', data: dad }
+    ].map(({ key, label, data }) => {
+      const isWin = key === winner && diff >= 0.05;
+      const pct = Math.max(4, Math.round((data.total / maxTotal) * 100));
+      return `
+        <div class="cmp-item ${isWin ? 'win' : ''}">
+          <div class="cmp-top">
+            <div class="cmp-name">${label}${isWin ? ' <span class="badge">추천</span>' : ''}</div>
+            <div class="cmp-total">약 ${fmtWon(data.total)}</div>
+          </div>
+          <div class="cmp-detail">
+            <span>기본공제 <b>${fmtWon(data.basicSave)}</b> (세율 ${data.rateLabel})</span>
+            <span>3% 문턱 <b>${fmtWon(data.hurdle)}</b></span>
+            <span>의료비 공제 <b>${fmtWon(data.medCredit)}</b></span>
+            <span>교육비 공제 <b>${fmtWon(data.eduCredit)}</b></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    const sumTitle = $('verdictTitle').textContent;
+    const sumWin = $('winSave').textContent;
+    const sumDiff = $('diffSave').textContent;
+    $('summaryBox').textContent = `[아이 병원비·교육비 판정 결과]\n엄마 ${momS}만 / 아빠 ${dadS}만 / 병원비 ${med}만 / 교육비 ${edu}만\n→ ${sumTitle} (예상 ${sumWin}, 차이 ${sumDiff})\n기본공제와 결제 카드 명의만 꼭 맞추기!`;
+  }
+
+  function bindSeg(containerId, key, attr) {
+    const el = $(containerId);
+    el.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      state[key] = btn.dataset[attr];
+      el.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+      update();
+    });
+  }
+
+  bindSeg('ageSeg', 'age', 'age');
+
+  ['momSalary', 'dadSalary', 'childMed', 'childEdu'].forEach((id) => {
+    $(id).addEventListener('input', update);
+  });
+
+  document.querySelectorAll('[data-med]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('childMed').value = btn.dataset.med;
+      update();
+    });
+  });
+
+  document.querySelectorAll('[data-edu]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('childEdu').value = btn.dataset.edu;
+      update();
+    });
+  });
+
+  // 체크리스트 저장 (사용자 탭 시에만 저장)
+  const checkItems = document.querySelectorAll('.check-item');
+  function applyChecks() {
+    checkItems.forEach((item) => {
+      const id = item.dataset.id;
+      const saved = localStorage.getItem(STORAGE_PREFIX + id);
+      const checked = saved === '1';
+      state.checks[id] = checked;
+      item.classList.toggle('checked', checked);
+      item.setAttribute('aria-checked', checked ? 'true' : 'false');
+    });
+  }
+  checkItems.forEach((item) => {
+    const toggle = () => {
+      const id = item.dataset.id;
+      const next = !state.checks[id];
+      state.checks[id] = next;
+      item.classList.toggle('checked', next);
+      item.setAttribute('aria-checked', next ? 'true' : 'false');
+      try { localStorage.setItem(STORAGE_PREFIX + id, next ? '1' : '0'); } catch (_) {}
+    };
+    item.addEventListener('click', toggle);
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+
+  applyChecks();
+  update();
+})();
+</script>
+</body>
+</html>
